@@ -1,0 +1,14 @@
+{
+  "workshop": [
+    ["instructions", "begin", "measure", "cut", "finish"],
+    ["skip", "measure", "back", "begin", "measure", "cut", "finish"],
+    ["begin", "cut", "measure", "cut", "retry", "finish"],
+    ["materials", "begin", "measure", "cut", "back", "begin", "cut", "measure", "cut", "finish"]
+  ],
+  "arcade": [
+    ["help", "enter", "practice", "drill", "progress", "collect", "back", "practice", "drill", "progress", "collect"],
+    ["skip-tutorial", "challenge", "practice", "drill", "back", "back", "progress", "challenge"],
+    ["enter", "progress", "collect", "challenge"],
+    ["enter", "challenge"]
+  ]
+}

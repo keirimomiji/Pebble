@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "title": "Roblox tutorial playtest",
+  "adapter": "roblox",
+  "goals": ["Learn the controls", "Reach the first reward", "Try a challenge"],
+  "actions": {
+    "read-prompt": {"intent": "learn", "label": "Read the visible tutorial prompt"},
+    "continue": {"intent": "goal", "label": "Continue the tutorial"},
+    "skip": {"intent": "skip", "label": "Skip the tutorial"},
+    "open-menu": {"intent": "explore", "label": "Open the visible menu"},
+    "move-forward": {"intent": "goal", "label": "Use the movement action described on screen"},
+    "check-progress": {"intent": "habit", "label": "Check displayed progression"},
+    "challenge": {"intent": "challenge", "label": "Attempt the visible challenge"}
+  }
+}

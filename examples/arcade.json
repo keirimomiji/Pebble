@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "title": "Arcade progression",
+  "adapter": "cli",
+  "command": ["{python}", "demo.py", "arcade"],
+  "protocol": "json",
+  "seed": 42,
+  "runs": 12,
+  "steps": 12,
+  "goals": ["Complete a first challenge", "Understand progression rewards"],
+  "goal_checks": {"Complete a first challenge": "Challenge complete.", "Understand progression rewards": "Reward needs 100."},
+  "actions": {
+    "help": {"args": ["help"], "label": "Read tutorial", "intent": "learn"},
+    "skip-tutorial": {"args": ["skip-tutorial"], "label": "Skip tutorial", "intent": "skip"},
+    "enter": {"args": ["enter"], "label": "Enter arena", "intent": "goal"},
+    "back": {"args": ["back"], "label": "Back", "intent": "back"},
+    "practice": {"args": ["practice"], "label": "Practice", "intent": "explore"},
+    "drill": {"args": ["drill"], "label": "Repeat drill", "intent": "habit"},
+    "challenge": {"args": ["challenge"], "label": "Attempt challenge", "intent": "challenge", "goals": ["Complete a first challenge"]},
+    "progress": {"args": ["progress"], "label": "Check progression", "intent": "explore", "goals": ["Understand progression rewards"]},
+    "collect": {"args": ["collect"], "label": "Collect reward", "intent": "goal"}
+  },
+  "checks": [
+    {
+      "id": "skip-disables-movement", "title": "Skipping the tutorial leaves movement disabled.",
+      "when": {"action": "skip-tutorial", "text_contains": "Movement is still disabled."},
+      "recommendation": "Apply the same movement setup when the tutorial is skipped."
+    },
+    {
+      "id": "practice-outpays-challenge", "title": "A short practice drill pays more than the challenge.",
+      "when": {"action": "drill", "text_contains": "Practice reward: 80 points. Challenge reward: 30 points."},
+      "recommendation": "Compare points per minute and adjust the reward for repetitive practice."
+    }
+  ]
+}

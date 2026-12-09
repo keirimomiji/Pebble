@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "title": "Workshop browser order",
+  "adapter": "browser",
+  "url": "http://127.0.0.1:8765/",
+  "seed": 42,
+  "runs": 4,
+  "steps": 12,
+  "goal_selector": "#goal",
+  "actions": {
+    "instructions": {"selector": "#action-instructions", "intent": "learn"},
+    "skip": {"selector": "#action-skip", "intent": "skip"},
+    "begin": {"selector": "#action-begin", "intent": "goal"},
+    "materials": {"selector": "#action-materials", "intent": "explore"},
+    "back": {"selector": "#action-back", "intent": "back"},
+    "measure": {"selector": "#action-measure", "intent": "goal"},
+    "cut": {"selector": "#action-cut", "intent": "goal"},
+    "retry": {"selector": "#action-retry", "intent": "retry", "ambiguity": 0.8},
+    "finish": {"selector": "#action-finish", "intent": "goal"}
+  },
+  "checks": [
+    {
+      "id": "skip-locks-bench", "title": "Skipping instructions locks the workbench.",
+      "when": {"action": "skip", "text_contains": "Bench controls are locked."},
+      "recommendation": "Enable the bench after skipping or keep the tutorial visible with a clear reason."
+    }
+  ]
+}

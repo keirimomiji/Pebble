@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "title": "Workshop order",
+  "adapter": "cli",
+  "command": ["{python}", "demo.py", "workshop"],
+  "protocol": "json",
+  "seed": 42,
+  "runs": 12,
+  "steps": 12,
+  "goals": ["Complete a first order", "Explore the quickest path"],
+  "goal_checks": {"Complete a first order": "Order complete."},
+  "actions": {
+    "instructions": {"args": ["instructions"], "label": "Read instructions", "intent": "learn"},
+    "skip": {"args": ["skip"], "label": "Skip instructions", "intent": "skip", "goals": ["Explore the quickest path"]},
+    "begin": {"args": ["begin"], "label": "Start guided work", "intent": "goal", "goals": ["Complete a first order"]},
+    "materials": {"args": ["materials"], "label": "Browse materials", "intent": "explore"},
+    "back": {"args": ["back"], "label": "Back", "intent": "back"},
+    "measure": {"args": ["measure"], "label": "Measure", "intent": "goal"},
+    "cut": {"args": ["cut"], "label": "Cut piece", "intent": "goal"},
+    "retry": {"args": ["retry"], "label": "Send cut request again", "intent": "retry", "ambiguity": 0.8},
+    "finish": {"args": ["finish"], "label": "Finish order", "intent": "goal"}
+  },
+  "checks": [
+    {
+      "id": "skip-locks-bench", "title": "Skipping instructions locks the workbench.",
+      "when": {"action": "skip", "text_contains": "Bench controls are locked."},
+      "recommendation": "Enable the bench after skipping or keep the tutorial visible with a clear reason."
+    },
+    {
+      "id": "duplicate-cut-request", "title": "Resending a cut request duplicates the work.",
+      "when": {"action": "retry", "text_contains": "requests."},
+      "recommendation": "Keep the first request and show its pending status after a retry."
+    }
+  ]
+}
