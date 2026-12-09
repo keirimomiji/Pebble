@@ -1,0 +1,8 @@
+{
+  "name": "pebble",
+  "version": "0.1.1",
+  "description": "Run seeded behavioural tests against software and games.",
+  "author": { "name": "keirimomiji" },
+  "homepage": "https://github.com/keirimomiji/Pebble",
+  "license": "MIT"
+}

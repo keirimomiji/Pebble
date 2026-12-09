@@ -5,7 +5,7 @@ description: Test software workflows through seeded, imperfect user behaviour. U
 
 # Pebble
 
-Use Pebble to exercise a real workflow with different goals, levels of experience, and reactions to the software. Run commands through the skill's `scripts/pebble.py` entry point with Python 3.10+ or through an installed `pebble` launcher.
+Use Pebble to exercise a real workflow with different goals, levels of experience, and reactions to the software. In the commands below, invoke `pebble` through the installed launcher or run `python "<Pebble skill directory>/scripts/pebble.py"` with Python 3.10+. Run from the target project and resolve the script relative to the loaded `SKILL.md`. Plugin and skill installs include the runner.
 
 1. Read the project's README, existing tests and relevant instructions. Identify the intended user task, an isolated test target and the steps a user can actually discover. Run `pebble doctor` for local environment hints.
 2. Design a small action set for the target. Give each action a stable ID and only describe affordances visible or learnable by a player. Express concrete failure conditions as checks. Use [the adapter reference](references/adapters.md) or `pebble guide adapters`.

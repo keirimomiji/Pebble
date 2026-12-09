@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1] · Direct skill installation
+
+- Add GitHub-backed plugin installation for Codex and Claude Code.
+- Publish a standalone Agent Skills ZIP and an Agent Plugins ZIP with separate import checksums.
+- Make the bundled runner easy to invoke from a native skill installation.
+
 ## [0.1.0] · Alpha
 
 - Ship a portable Agent Skill, a seeded behaviour engine, and a CLI for running and comparing tests.

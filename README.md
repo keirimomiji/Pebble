@@ -6,11 +6,38 @@
 
 *Small interactions. Meaningful discoveries.*
 
-Pebble is an open-source Agent Skill for behavioural testing of software, games and applications. It generates seeded test sessions that take different routes through a workflow, records real interactions and links each observed finding to the step that produced it. Version 0.1.0 is an early alpha.
+Pebble is an open-source Agent Skill for behavioural testing of software, games and applications. It generates seeded test sessions that take different routes through a workflow, records real interactions and links each observed finding to the step that produced it. Version 0.1.1 is an early alpha.
 
-## Install and try Pebble
+## Install Pebble in your agent
 
-Install Python 3.10 or newer. Clone the repository or extract the [verified release archive](https://github.com/keirimomiji/Pebble/releases/latest), then run the installer from that directory. `--agent auto` detects supported installations. Use `codex`, `claude` or `both` to select explicitly.
+### Codex
+
+~~~sh
+codex plugin marketplace add keirimomiji/Pebble
+codex plugin add pebble@pebble-skills
+~~~
+
+Open a new agent session and select Pebble's skill. [Codex plugin commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-plugin)
+
+### Claude Code
+
+~~~sh
+claude plugin install pebble --marketplace keirimomiji/Pebble
+~~~
+
+Inside Claude Code, you can use `/plugin install pebble --marketplace keirimomiji/Pebble`. Once installed, invoke `/pebble:pebble`. [Claude Code plugin commands](https://code.claude.com/docs/en/plugins/cli-reference)
+
+### Other Agent Skills hosts
+
+- **Skill upload.** Download [the skill ZIP](https://github.com/keirimomiji/Pebble/releases/download/v0.1.1/pebble-skill-v0.1.1.zip) and upload it as a custom skill if your host offers skill upload, as in Claude's Customize → Skills menu. [Claude skill upload](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+- **Skill directory.** Extract the ZIP and place its `pebble` folder in your agent's skills directory. Keep `SKILL.md`, `scripts/`, and `references/` together. [Agent Skills specification](https://agentskills.io/specification)
+- **Plugin upload.** Use [the plugin ZIP](https://github.com/keirimomiji/Pebble/releases/download/v0.1.1/pebble-plugin-v0.1.1.zip) if your host accepts Agent Plugins packages. It contains the plugin manifest and the same Pebble skill. [Agent Plugins packaging](https://developers.openai.com/plugins/build/plugins)
+
+Native installation bundles the Python runner. Execution requires Python 3.10+ in the host's environment, plus a way to interact with the target. Access to local apps and MCP tools depends on the host. Once installed, try asking **Use Pebble to test this project's onboarding and report what you actually observe.**
+
+## Run the standalone CLI demo
+
+Install Python 3.10 or newer. Clone the repository or extract the managed `pebble-v0.1.1.zip` from the [GitHub release](https://github.com/keirimomiji/Pebble/releases/latest), then run the installer from that directory. `--agent auto` detects supported installations. Choose `--agent none` if you already installed the plugin and only want the CLI.
 
 **macOS and Linux**
 
@@ -38,12 +65,12 @@ Use `--project PATH` to install the skill in a different project. For a global i
 | Claude Code | `--agent claude` | `.claude/skills/pebble` | `~/.claude/skills/pebble` |
 | Other Agent Skills hosts | `--agent generic --skills-dir PATH` | Host's skills directory | Host's skills directory |
 
-Open a session in the target project. Invoke `$pebble` in Codex, `/pebble` in Claude Code, or select the skill in your host. You can also copy the complete [portable skill directory](skills/pebble) into your host's skills directory and use `python scripts/pebble.py` from that skill directory. The updater applies to managed installs made with `install.py`. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) · [Claude Code skill locations](https://code.claude.com/docs/en/skills) · [Agent Skills specification](https://agentskills.io/specification)
+For the skill installed outside a native plugin, invoke `$pebble` in Codex or `/pebble` in Claude Code. Use your host's plugin controls to update or remove a native plugin. The CLI updater applies to managed installs made with `install.py`. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) · [Claude Code skill locations](https://code.claude.com/docs/en/skills)
 
-To verify a downloaded release, place `SHA256SUMS` beside the ZIP and run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS. PowerShell can verify the same checksum.
+To verify the managed CLI download, place `SHA256SUMS` beside it and run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS. For the two import ZIPs, use `SHA256SUMS-imports` with both ZIPs in the same directory. PowerShell can verify the managed CLI ZIP with the following commands.
 
 ~~~powershell
-$actual = (Get-FileHash .\pebble-v0.1.0.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+$actual = (Get-FileHash .\pebble-v0.1.1.zip -Algorithm SHA256).Hash.ToLowerInvariant()
 $expected = (Get-Content .\SHA256SUMS -Raw).Trim().Split(' ')[0]
 if ($actual -ne $expected) { throw 'Pebble release checksum mismatch' }
 ~~~
@@ -116,7 +143,7 @@ In 40 runs per example, Pebble and uniform random testing each triggered all fou
 
 - This alpha needs configured action IDs and checks. It can describe inferred friction when visible feedback repeats. It does not infer a software defect solely from an adapter timeout.
 - Seeded decisions replay when observations match. Rendering, network timing, RNG inside the application and changed game state can alter a live run.
-- The portable bridge supports Roblox Studio through host tools. Full Studio gameplay coverage and Claude Code's interactive skill discovery have yet to be validated end to end.
+- The portable bridge supports Roblox Studio through host tools. Full Studio gameplay coverage has yet to be validated end to end.
 - The next milestones are tested Studio play profiles, richer action binding, and benchmarks against consented human playtest traces.
 
 ## Licence

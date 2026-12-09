@@ -276,7 +276,7 @@ class DistributionTests(unittest.TestCase):
     def test_release_archive_installs(self):
         with TemporaryDirectory() as temp:
             work = Path(temp)
-            archive, checksum = package(work, f"v{VERSION}")
+            archive, checksum, _, _, _ = package(work, f"v{VERSION}")
             self.assertEqual(checksum.read_text(encoding="ascii").split()[0], sha256(archive.read_bytes()).hexdigest())
             extract = work / "verified"
             unpack_skill(archive.read_bytes(), extract)
@@ -291,6 +291,32 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(version.stdout.strip(), VERSION, version.stderr)
             with self.assertRaises(ValueError):
                 package(work, "v9.9.9")
+
+    def test_host_packages_include_the_same_executable_skill(self):
+        with TemporaryDirectory() as temp:
+            work = Path(temp)
+            _, _, plugin, skill, checksums = package(work, f"v{VERSION}")
+            expected = {
+                f"{sha256(path.read_bytes()).hexdigest()}  {path.name}"
+                for path in (plugin, skill)
+            }
+            self.assertEqual(set(checksums.read_text(encoding="ascii").splitlines()), expected)
+            with zipfile.ZipFile(skill) as bundle:
+                self.assertEqual({name.split("/")[0] for name in bundle.namelist()}, {"pebble"})
+                self.assertEqual(bundle.read("pebble/SKILL.md"), (SKILL / "SKILL.md").read_bytes())
+                self.assertEqual(bundle.read("pebble/LICENSE"), (ROOT / "LICENSE").read_bytes())
+                bundle.extractall(work / "skill")
+            with zipfile.ZipFile(plugin) as bundle:
+                for manifest in ("plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json"):
+                    self.assertEqual(json.loads(bundle.read(manifest))["version"], VERSION)
+                self.assertEqual(bundle.read("skills/pebble/SKILL.md"), (SKILL / "SKILL.md").read_bytes())
+                bundle.extractall(work / "plugin")
+            for launcher in (
+                work / "skill/pebble/scripts/pebble.py",
+                work / "plugin/skills/pebble/scripts/pebble.py",
+            ):
+                result = command(launcher, "version", cwd=work)
+                self.assertEqual(result.stdout.strip(), VERSION, result.stderr)
 
 
 if __name__ == "__main__":

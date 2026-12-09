@@ -79,12 +79,13 @@ jobs:
       - run: python tools/package_release.py
         env:
           PEBBLE_RELEASE_TAG: ${{ github.ref_name }}
-      - run: sha256sum -c SHA256SUMS
+      - run: sha256sum -c SHA256SUMS SHA256SUMS-imports
         working-directory: dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: pebble-release
           path: |
-            dist/pebble-v*.zip
+            dist/pebble*.zip
             dist/SHA256SUMS
+            dist/SHA256SUMS-imports
           if-no-files-found: error

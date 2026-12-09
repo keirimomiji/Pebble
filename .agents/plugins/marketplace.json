@@ -1,0 +1,10 @@
+{
+  "name": "pebble-skills",
+  "interface": { "displayName": "Pebble Skills" },
+  "plugins": [
+    {
+      "name": "pebble",
+      "source": { "source": "local", "path": "./" }
+    }
+  ]
+}

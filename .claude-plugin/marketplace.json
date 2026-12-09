@@ -1,0 +1,12 @@
+{
+  "name": "pebble-skills",
+  "owner": { "name": "keirimomiji" },
+  "description": "Pebble's behavioural testing skill.",
+  "plugins": [
+    {
+      "name": "pebble",
+      "source": "./",
+      "description": "Run seeded behavioural tests against software and games."
+    }
+  ]
+}
