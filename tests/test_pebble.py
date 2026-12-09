@@ -212,13 +212,16 @@ class DistributionTests(unittest.TestCase):
             shim = skills[0] / "scripts" / "pebble.py"
             self.assertEqual(command(shim, "version", cwd=project).stdout.strip(), VERSION)
             wrapper = root / "bin" / ("pebble.cmd" if os.name == "nt" else "pebble")
-            if os.name == "nt":
-                # Use cmd's quoted executable form, including spaces in prefixes.
-                wrapped = subprocess.run(f'"{wrapper}" version', shell=True, cwd=project,
-                                         capture_output=True, text=True, timeout=10)
-            else:
-                wrapped = subprocess.run([str(wrapper), "version"], cwd=project, capture_output=True, text=True, timeout=10)
-            self.assertEqual(wrapped.stdout.strip(), VERSION, wrapped.stderr)
+            def invoke_wrapper(*arguments):
+                invocation = f'"{wrapper}" {subprocess.list2cmdline(arguments)}' if os.name == "nt" else [str(wrapper), *arguments]
+                return subprocess.run(invocation, shell=os.name == "nt", cwd=project,
+                                      capture_output=True, text=True, timeout=10)
+
+            version_status = invoke_wrapper("version")
+            self.assertEqual(version_status.stdout.strip(), VERSION, version_status.stderr)
+            help_status = invoke_wrapper("uninstall", "--help")
+            self.assertEqual(help_status.returncode, 0, help_status.stderr)
+            self.assertTrue(wrapper.is_file())
             set_auto(root, True)
             self.assertTrue(load_state(root)["auto"])
             set_auto(root, False)
@@ -237,7 +240,7 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(rollback(root), VERSION)
             self.assertEqual(command(launcher, "version", cwd=project).stdout.strip(), VERSION)
             self.assertEqual(read_json(config), {"my_data": True})
-            uninstalled = command(launcher, "uninstall", cwd=project)
+            uninstalled = invoke_wrapper("uninstall")
             self.assertEqual(uninstalled.returncode, 0, uninstalled.stderr)
             self.assertFalse(root.exists())
             self.assertTrue(all(not directory.exists() for directory in skills))

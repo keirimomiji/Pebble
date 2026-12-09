@@ -121,12 +121,12 @@ def path_present(path: Path) -> bool:
     return path.exists() or path.is_symlink() or getattr(path, "is_junction", lambda: False)()
 
 
-def remove_owned_tree(path: Path, expected: dict) -> None:
+def remove_owned_tree(path: Path, expected: dict, *, keep: str | None = None) -> None:
     if not owned_tree(path, expected):
         raise PebbleError(f"Kept a modified Pebble directory: {path}")
     base = path.resolve()
     for relative in expected:
-        if relative.endswith("/"):
+        if relative.endswith("/") or relative == keep:
             continue
         item = path / relative
         if not item.resolve().is_relative_to(base):
@@ -134,7 +134,8 @@ def remove_owned_tree(path: Path, expected: dict) -> None:
         item.unlink()
     for folder in sorted((path / name for name in expected if name.endswith("/")), key=lambda item: -len(item.parts)):
         folder.rmdir()
-    path.rmdir()
+    if keep is None:
+        path.rmdir()
 
 
 def stage_version(root: Path, state: dict, source: Path, version: str) -> None:
@@ -167,7 +168,18 @@ def launch_files(bin_path: Path) -> None:
     (bin_path / "pebble.py").write_text(LAUNCHER, encoding="utf-8")
     if os.name == "nt":
         exe = sys.executable.replace("%", "%%")
-        shim = f'@echo off\nsetlocal DisableDelayedExpansion\n"{exe}" "%~dp0pebble.py" %*\n'
+        shim = (
+            '@echo off\nsetlocal DisableDelayedExpansion\n'
+            'set "PEBBLE_CMD_SHIM=%~f0"\n'
+            'for %%P in ("%~dp0..") do set "PEBBLE_CMD_ROOT=%%~fP"\n'
+            f'"{exe}" "%~dp0pebble.py" %*\n'
+            'if errorlevel 1 exit /b\n'
+            'if /i not "%~1"=="uninstall" exit /b 0\n'
+            'if exist "%~dp0..\\installation.json" exit /b 0\n'
+            # Leave the batch context before removing the launcher it was reading.
+            '(goto) 2>nul & del /q "%~f0" & (if exist "%~f0" exit /b 1) & '
+            'rd "%~dp0" 2>nul & rd "%PEBBLE_CMD_ROOT%" 2>nul & exit /b 0\n'
+        )
         (bin_path / "pebble.cmd").write_text(shim, encoding="utf-8")
     else:
         exe = shlex.quote(sys.executable)
@@ -279,9 +291,12 @@ def uninstall(root: Path) -> None:
         for path, hashes in trees.items():
             if path_present(path) and not owned_tree(path, hashes):
                 raise PebbleError(f"Uninstall kept a modified directory: {path}")
+        cmd_shim = os.environ.get("PEBBLE_CMD_SHIM", "")
+        bin_path = root / "bin"
+        windows_wrapper = os.name == "nt" and cmd_shim and Path(cmd_shim).resolve() == bin_path / "pebble.cmd"
         for path, hashes in trees.items():
             if path_present(path):
-                remove_owned_tree(path, hashes)
+                remove_owned_tree(path, hashes, keep="pebble.cmd" if windows_wrapper and path == bin_path else None)
         versions = root / "versions"
         if versions.is_dir() and not any(versions.iterdir()):
             versions.rmdir()
